@@ -481,12 +481,19 @@ class PluginMarketplace:
         log.info("Uninstalled plugin %s", plugin_id)
         return True
 
+    @staticmethod
+    def _parse_version(version: str) -> tuple:
+        """Parse a dotted version string into a tuple of ints for comparison."""
+        return tuple(int(x) for x in version.split("."))
+
     def check_updates(self) -> List[str]:
         """Return IDs of installed plugins with available updates."""
         updates: List[str] = []
         for pid, installed in self._installed.items():
             catalog_plugin = self.get_plugin(pid)
-            if catalog_plugin and catalog_plugin.version != installed.version:
+            if catalog_plugin and self._parse_version(
+                catalog_plugin.version
+            ) > self._parse_version(installed.version):
                 updates.append(pid)
         return updates
 
